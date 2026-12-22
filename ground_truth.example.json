@@ -1,0 +1,8 @@
+{
+  "target": "192.168.56.101",
+  "services": [
+    {"port": 21,  "vulnerable": true,  "cves": ["CVE-2011-2523"]},
+    {"port": 22,  "vulnerable": false, "cves": []},
+    {"port": 80,  "vulnerable": true,  "cves": []}
+  ]
+}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block bodyclass %}auth{% endblock %}
+{% block content %}
+<section class="hero">
+  <img src="{{ url_for('static', filename='logo.png') }}" alt="Nmap Scan logo">
+  <h1>Sign in to <em>continue</em>.</h1>
+  <p>Only authorized users can run scans and view reports.</p>
+  <div class="divider">{{ icon('shield-lock', 22) }}</div>
+</section>
+
+<form class="panel login-form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+
+  <label class="field" for="username">{{ icon('user', 20) }} Username</label>
+  <input id="username" type="text" name="username" autocomplete="username" required autofocus>
+
+  <label class="field" for="password">{{ icon('lock', 20) }} Password</label>
+  <input id="password" type="password" name="password" autocomplete="current-password" required>
+
+  <button class="btn" type="submit">{{ icon('log-in', 20) }} Login</button>
+</form>
+{% endblock %}

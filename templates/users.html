@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<section class="hist-head">
+  <span class="hist-ico">{{ icon('users', 56) }}</span>
+  <h1 class="page">Users</h1>
+  <p class="meta">Add users and block or unblock their access</p>
+  <div class="title-line"></div>
+</section>
+
+{% for cat, m in get_flashed_messages(with_categories=true) %}
+<div class="flash {{ 'ok' if cat == 'ok' }}">{{ m }}</div>
+{% endfor %}
+
+<div class="panel table-panel">
+  <div class="table-wrap">
+    <table>
+       <thead>
+        <tr><th>#</th><th>Username</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u["id"] }}</td>
+          <td>{{ u["username"] }}</td>
+          <td>{{ "Admin" if u["is_admin"] else "User" }}</td>
+          <td>{% if u["blocked"] %}<span class="badge b-confirmed">Blocked</span>{% else %}<span class="badge b-clean">Active</span>{% endif %}</td>
+          <td>{{ u["created_at"][:16].replace("T", " ") }}</td>
+          <td>
+            {% if u["id"] != current_user["id"] %}
+        <form method="post" action="{{ url_for('users_block', user_id=u['id']) }}"
+      data-msg="{{ 'Unblock' if u['blocked'] else 'Block' }} this user?"
+      onsubmit="return confirm(this.dataset.msg);" style="margin:0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn-sm {{ '' if u['blocked'] else 'danger' }}" type="submit">
+                {% if u["blocked"] %}{{ icon('log-in', 16) }} Unblock{% else %}{{ icon('lock', 16) }} Block{% endif %}
+              </button>
+            </form>
+            {% else %}-{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<form class="panel login-form" method="post" style="margin-top:24px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="field" for="username">{{ icon('user-plus', 20) }} New username</label>
+  <input id="username" type="text" name="username" autocomplete="off" required>
+
+  <label class="field" for="password">{{ icon('lock', 20) }} Password (8 characters or more)</label>
+  <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" required>
+
+  <label class="field" for="confirm">{{ icon('lock', 20) }} Confirm password</label>
+  <input id="confirm" type="password" name="confirm" autocomplete="new-password" minlength="8" required>
+
+  <label class="consent">
+    <input type="checkbox" name="is_admin">
+    <span>Make this user an admin (can manage users, scope and see the audit log).</span>
+  </label>
+
+  <button class="btn" type="submit">{{ icon('user-plus', 20) }} Add user</button>
+</form>
+{% endblock %}

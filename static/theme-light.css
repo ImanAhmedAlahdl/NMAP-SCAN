@@ -1,0 +1,187 @@
+/* =====================================================================
+   Light theme overrides. Loaded AFTER style.css (the dark CSS stays as is).
+   Active only when <html data-theme="light"> (set by theme.js).
+   Uses the same bg.jpg (world map + circuits), so it must sit in the same
+   folder as style.css.
+   ===================================================================== */
+
+html[data-theme="light"] {
+  --ink: #0b1633;
+  --silver: #22305a;
+  --muted: #3d4f7a;
+  --blue: #1f5fe0;
+  --glow: #0b6bcb;
+  --amber: #a86100;
+  --teal: #0b7a4b;
+  --red: #c81d3b;
+  --orange: #b84d0a;
+  --line: rgba(31, 95, 224, .38);
+  color-scheme: light;
+}
+
+/* ----- Background: richer blue base + the same artwork drawn on top ----- */
+html[data-theme="light"] body {
+  background:
+    radial-gradient(900px 520px at 50% -5%, rgba(47, 123, 255, .45), transparent 70%),
+    radial-gradient(800px 480px at 100% 100%, rgba(92, 200, 255, .45), transparent 70%),
+    radial-gradient(800px 480px at 0% 100%, rgba(47, 123, 255, .32), transparent 70%),
+    linear-gradient(180deg, #cfe0fa, #a3bdeb) fixed;
+}
+html[data-theme="light"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url("bg.jpg") center top / cover no-repeat;
+  filter: invert(1) hue-rotate(180deg) saturate(1.8) contrast(1.15);
+  mix-blend-mode: multiply;
+  opacity: .85;
+}
+html[data-theme="light"] :focus-visible { outline-color: var(--blue); }
+
+/* ----- Frames: glowing blue edge + glass fill ----- */
+html[data-theme="light"] .hud,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .stat {
+  filter: drop-shadow(0 0 8px rgba(47, 123, 255, .55)) drop-shadow(0 12px 24px rgba(20, 60, 160, .25));
+}
+html[data-theme="light"] .hud::after,
+html[data-theme="light"] .panel::after,
+html[data-theme="light"] .stat::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(226, 238, 255, .95));
+}
+
+/* Stat cards: whole card tinted by type (moderate) */
+html[data-theme="light"] .stat::after { background: linear-gradient(180deg, #eaf2ff, #bfd5fb); }
+html[data-theme="light"] .stat.s-verified::after { background: linear-gradient(180deg, #fff0f3, #ffc4d0); }
+html[data-theme="light"] .stat.s-potential::after,
+html[data-theme="light"] .stat.s-notchecked::after { background: linear-gradient(180deg, #fff5df, #ffd998); }
+html[data-theme="light"] .stat.s-clean::after { background: linear-gradient(180deg, #e8faf1, #b4ebd0); }
+html[data-theme="light"] .stat.s-unknown::after { background: linear-gradient(180deg, #eff3fa, #c8d2e8); }
+html[data-theme="light"] .stat.s-kev::after,
+html[data-theme="light"] .stat.s-review::after { background: linear-gradient(180deg, #fff0e6, #ffcfb0); }
+
+/* ----- Top bar / footer ----- */
+html[data-theme="light"] .brand { color: var(--ink); }
+html[data-theme="light"] .brand .dot { background: var(--blue); box-shadow: 0 0 12px rgba(31, 95, 224, .9); }
+html[data-theme="light"] .nav-link:hover { background: rgba(31, 95, 224, .12); }
+html[data-theme="light"] .nav-link.current { border-color: rgba(11, 122, 75, .7); background: rgba(11, 122, 75, .14); color: var(--ink); }
+html[data-theme="light"] .live-dot { box-shadow: 0 0 10px rgba(11, 122, 75, .8); }
+html[data-theme="light"] .live-tag { border-color: rgba(11, 122, 75, .7); }
+html[data-theme="light"] .foot-line span { box-shadow: 0 0 10px rgba(11, 107, 203, .6); }
+html[data-theme="light"] .foot p { color: #26386a; }
+
+/* ----- Logo: glows and fades back and forth (same 5s rhythm as the dark theme) ----- */
+html[data-theme="light"] .hero img,
+html[data-theme="light"] .status-logo {
+  mix-blend-mode: normal;
+  animation-name: pulse-light;
+}
+@keyframes pulse-light {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(31, 95, 224, .25)) drop-shadow(0 0 14px rgba(47, 123, 255, .2)); }
+  50% { filter: drop-shadow(0 0 22px rgba(11, 107, 203, 1)) drop-shadow(0 0 60px rgba(47, 160, 255, .95)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="light"] .hero img,
+  html[data-theme="light"] .status-logo { animation: none; }
+}
+
+/* ----- Home ----- */
+html[data-theme="light"] .hero h1 { color: var(--ink); }
+html[data-theme="light"] .hero p { color: #1d2d57; }
+html[data-theme="light"] .divider::before,
+html[data-theme="light"] .divider::after { box-shadow: 0 0 10px rgba(11, 107, 203, .6); }
+html[data-theme="light"] label.field { color: var(--ink); }
+html[data-theme="light"] input[type=text],
+html[data-theme="light"] input[type=password],
+html[data-theme="light"] select,
+html[data-theme="light"] .login-form input[type=text],
+html[data-theme="light"] .login-form input[type=password] { color: var(--ink); background: #fff; }
+html[data-theme="light"] input[type=text]:focus,
+html[data-theme="light"] input[type=password]:focus,
+html[data-theme="light"] select:focus,
+html[data-theme="light"] .login-form input[type=text]:focus,
+html[data-theme="light"] .login-form input[type=password]:focus { box-shadow: 0 0 0 3px rgba(31, 95, 224, .25); }
+html[data-theme="light"] .types legend { color: var(--ink); }
+html[data-theme="light"] .type-card { background: rgba(255, 255, 255, .85); }
+html[data-theme="light"] .type-text b { color: var(--ink); }
+html[data-theme="light"] .type-card:has(input:checked) { background: rgba(31, 95, 224, .12); box-shadow: 0 0 0 3px rgba(31, 95, 224, .22), 0 0 16px rgba(31, 95, 224, .35); }
+html[data-theme="light"] .btn { box-shadow: 0 8px 22px rgba(31, 95, 224, .45), inset 0 1px 0 rgba(255, 255, 255, .25); }
+html[data-theme="light"] .flash { border-color: rgba(200, 29, 59, .55); background: rgba(200, 29, 59, .1); color: #8a1427; }
+html[data-theme="light"] .flash.ok { border-color: rgba(11, 122, 75, .6); background: rgba(11, 122, 75, .12); color: #0b5a37; }
+html[data-theme="light"] .overlay { background: rgba(214, 228, 250, .95); color: var(--ink); }
+
+/* ----- Scan status / headings ----- */
+html[data-theme="light"] h1.page { color: var(--ink); }
+html[data-theme="light"] .meta,
+html[data-theme="light"] .hint { color: #2c3f6b; }
+html[data-theme="light"] .chip { background: rgba(31, 95, 224, .12); }
+html[data-theme="light"] .progress-head { color: var(--ink); }
+html[data-theme="light"] .progress { background: #cddcf5; }
+html[data-theme="light"] .progress-fill { box-shadow: 0 0 14px rgba(47, 123, 255, .7); }
+html[data-theme="light"] .times b { color: var(--ink); }
+html[data-theme="light"] .steps li.active { color: var(--ink); font-weight: 600; }
+html[data-theme="light"] .steps li.active::before { border-color: var(--blue); background: var(--blue); box-shadow: 0 0 10px rgba(31, 95, 224, .7); }
+
+/* ----- Buttons: same shapes as the dark theme, only the colors adapted ----- */
+html[data-theme="light"] .btn-sm { color: var(--blue); background-color: #fff; }
+html[data-theme="light"] .btn-sm:hover { background-color: rgba(31, 95, 224, .12); }
+html[data-theme="light"] .btn-sm.primary { color: #fff; box-shadow: 0 6px 16px rgba(31, 95, 224, .45); }
+html[data-theme="light"] .btn-sm.green { color: #fff; box-shadow: 0 6px 16px rgba(14, 138, 85, .45); }
+html[data-theme="light"] .btn-sm.primary:hover,
+html[data-theme="light"] .btn-sm.green:hover { filter: brightness(1.1); }
+html[data-theme="light"] .btn-sm.danger { color: #b3122f; border-color: rgba(200, 29, 59, .8); background-color: rgba(200, 29, 59, .12); }
+html[data-theme="light"] .btn-sm.danger:hover { background-color: rgba(200, 29, 59, .24); }
+
+/* ----- Results ----- */
+html[data-theme="light"] .title-ico,
+html[data-theme="light"] .hist-ico { filter: drop-shadow(0 0 8px rgba(31, 95, 224, .6)); }
+html[data-theme="light"] .stat b { color: var(--ink); }
+html[data-theme="light"] .stat .lbl { color: #2c3f6b; }
+html[data-theme="light"] .s-unknown .ico { color: #5b6b8f; }
+html[data-theme="light"] thead th { background: rgba(31, 95, 224, .1); }
+html[data-theme="light"] tbody tr:nth-child(even) { background: rgba(31, 95, 224, .04); }
+html[data-theme="light"] tbody tr:hover { background: rgba(31, 95, 224, .1); }
+html[data-theme="light"] .legend h2 { color: var(--ink); }
+html[data-theme="light"] .title-line { box-shadow: 0 0 10px rgba(11, 107, 203, .7); }
+
+/* Badges: same shape, clearer colors */
+html[data-theme="light"] .b-clean,
+html[data-theme="light"] .v-not_detected,
+html[data-theme="light"] .conf-High,
+html[data-theme="light"] .prio-P4 { color: #0a6e43; border-color: rgba(14, 138, 85, .7); background: rgba(14, 138, 85, .16); }
+html[data-theme="light"] .b-confirmed,
+html[data-theme="light"] .v-verified,
+html[data-theme="light"] .conf-Low { color: #b3122f; border-color: rgba(200, 29, 59, .7); background: rgba(200, 29, 59, .13); }
+html[data-theme="light"] .b-potential,
+html[data-theme="light"] .v-inconclusive,
+html[data-theme="light"] .b-warn,
+html[data-theme="light"] .conf-Medium,
+html[data-theme="light"] .prio-P3 { color: #8a5200; border-color: rgba(184, 110, 0, .7); background: rgba(184, 110, 0, .16); }
+html[data-theme="light"] .b-unknown,
+html[data-theme="light"] .v-not_tested,
+html[data-theme="light"] .conf-Not { color: #3d4f7a; border-color: rgba(61, 79, 122, .5); background: rgba(61, 79, 122, .1); }
+html[data-theme="light"] .prio-P2 { color: #9a400a; border-color: rgba(194, 85, 15, .7); background: rgba(194, 85, 15, .14); }
+html[data-theme="light"] .b-kev,
+html[data-theme="light"] .prio-P1 { color: #fff; border-color: var(--red); background: var(--red); }
+
+/* ----- Notices / review ----- */
+html[data-theme="light"] .notice { background: rgba(31, 95, 224, .1); }
+html[data-theme="light"] .notice.warn { border-color: rgba(184, 110, 0, .65); background: rgba(184, 110, 0, .12); color: #5c3500; }
+html[data-theme="light"] .notice h2 { color: var(--ink); }
+html[data-theme="light"] .review { background: rgba(184, 110, 0, .09); }
+
+/* ===== Theme toggle button (both themes) ===== */
+.theme-toggle { font: inherit; font-weight: 600; cursor: pointer; background: transparent;
+  border: 1px solid var(--line); color: var(--ink); }
+.theme-toggle:hover { background: rgba(47, 123, 255, .18); }
+.theme-toggle.floating { position: fixed; right: 16px; bottom: 16px; z-index: 20;
+  background: rgba(3, 6, 15, .8); }
+html[data-theme="light"] .theme-toggle:hover { background: rgba(31, 95, 224, .12); }
+html[data-theme="light"] .theme-toggle.floating { background: #fff; box-shadow: 0 4px 12px rgba(31, 95, 224, .3); }
+
+/* ===== Print ===== */
+@media print {
+  html[data-theme="light"] * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html[data-theme="light"] .hud,
+  html[data-theme="light"] .panel,
+  html[data-theme="light"] .stat { filter: none; }
+  .theme-toggle { display: none; }
+}

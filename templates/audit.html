@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<section class="hist-head">
+  <span class="hist-ico">{{ icon('file-text', 56) }}</span>
+  <h1 class="page">Audit log</h1>
+  <p class="meta">The last {{ rows|length }} events: who did what, when and from where. The full log is also saved in audit.log.</p>
+  <div class="title-line"></div>
+</section>
+
+<div class="panel table-panel">
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Time</th><th>User</th><th>IP</th><th>Action</th><th>Target</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r["ts"].replace("T", " ") }}</td>
+          <td>{{ r["username"] or "-" }}</td>
+          <td>{{ r["ip"] or "-" }}</td>
+          <td><span class="badge {{ 'b-confirmed' if r['action'] in ('scan_blocked', 'login_failed', 'login_locked', 'login_blocked', 'blocked_access', 'user_blocked') else 'b-clean' if r['action'] in ('scan_finished', 'login') else 'b-unknown' }}">{{ r["action"] }}</span></td>
+          <td>{{ r["target"] or "-" }}</td>
+          <td>{{ r["details"] or "-" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="margin:0">No events yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

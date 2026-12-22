@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Scan #{{ report.scan.id }}{% endblock %}
+{% block content %}
+<div class="logo-row">
+  <img class="status-logo" src="{{ url_for('static', filename='logo.png') }}" alt="Nmap Scan logo">
+</div>
+
+<section class="panel">
+  <div class="result-head">
+    <div class="result-title">
+      <span class="title-ico">{{ icon('file-text', 40) }}</span>
+      <div>
+        <h1 class="page">Scan #{{ report.scan.id }}</h1>
+        <p class="meta">{{ icon('calendar', 16) }} {{ report.scan.target }}, {{ report.scan.created_at }}</p>
+        <div class="chips left">
+          <span class="chip">Type: {{ report.scan.profile }}</span>
+          <span class="chip">Mode: TCP</span>
+          {% if report.scan.ports %}<span class="chip">Ports: {{ report.scan.ports }}</span>{% endif %}
+          {% if report.scan.timing %}<span class="chip">Speed: T{{ report.scan.timing }}</span>{% endif %}
+          <span class="chip">Nuclei: {{ "On" if report.scan.nuclei else "Off" }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <a class="btn-sm primary" href="{{ url_for('export_pdf', scan_id=report.scan.id) }}">{{ icon('download', 17) }} Download PDF</a>
+      <a class="btn-sm green" href="{{ url_for('export_excel', scan_id=report.scan.id) }}">{{ icon('download', 17) }} Download Excel</a>
+      <a class="btn-sm" href="{{ url_for('export_json', scan_id=report.scan.id) }}">{{ icon('download', 17) }} Download JSON</a>
+    </div>
+  </div>
+</section>
+
+<div class="summary">
+  <div class="stat"><div class="stat-top"><b>{{ report.summary.open_ports }}</b>{{ icon('server', 26) }}</div><span class="lbl">Open ports</span></div>
+  <div class="stat s-verified"><div class="stat-top"><b>{{ report.summary.verified }}</b>{{ icon('shield-check', 26) }}</div><span class="lbl">Verified</span></div>
+  <div class="stat s-potential"><div class="stat-top"><b>{{ report.summary.potential }}</b>{{ icon('alert', 26) }}</div><span class="lbl">Potential</span></div>
+  <div class="stat s-unknown"><div class="stat-top"><b>{{ report.summary.unconfirmed }}</b>{{ icon('help', 26) }}</div><span class="lbl">Unconfirmed</span></div>
+  <div class="stat s-clean"><div class="stat-top"><b>{{ report.summary.no_cves_matched }}</b>{{ icon('check-circle', 26) }}</div><span class="lbl">No CVEs matched</span></div>
+</div>
+
+{% if report.summary.not_checked %}
+<div class="flash" style="margin-bottom:20px">
+  {{ report.summary.not_checked }} service(s) were NOT checked for CVEs because the NVD could not be reached. This is not a clean result: scan again later.
+</div>
+{% endif %}
+
+{% if not report.services %}
+<div class="panel" style="margin-bottom:20px">
+  <h2 style="margin-top:0;color:#fff">No open TCP ports were found</h2>
+  <p>This does not mean the target is vulnerable or safe. Common reasons:</p>
+  <ul class="reco">
+    <li>The device has no services listening on the network, which is normal for phones, laptops and TVs.</li>
+    <li>A firewall is blocking or ignoring the requests.</li>
+    <li>The Quick scan only tests the 100 most common ports. Try a Custom or Comprehensive scan.</li>
+    <li>The network may isolate devices from each other (for example a guest Wi-Fi).</li>
+  </ul>
+</div>
+{% endif %}
+
+<div class="panel table-panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Port</th><th>Service</th><th>Version</th><th>Classification</th><th>Verification</th><th>Findings</th></tr>
+      </thead>
+      <tbody>
+      {% for s in report.services %}
+        <tr>
+          <td>{{ s["port"] }}/{{ s["protocol"] }}</td>
+          <td>{{ s["service"] or "-" }}</td>
+          <td>{{ s["version"] or "-" }}</td>
+          <td>
+            {% if s["status"] == "confirmed" %}<span class="badge b-confirmed">Verified</span>
+            {% elif s["status"] == "potential" %}<span class="badge b-potential">Potential</span>
+            {% elif s["status"] == "nvd_unavailable" %}<span class="badge b-warn">{{ s["status_label"] }}</span>
+            {% elif s["status"].startswith("unknown") %}<span class="badge b-unknown">{{ s["status_label"] }}</span>
+            {% else %}<span class="badge b-clean">No CVEs matched</span>{% endif %}
+          </td>
+          <td>
+            {% if s["verification"] %}<span class="badge v-{{ s['verification'] }}">{{ s["verification_label"] }}</span>{% else %}-{% endif %}
+          </td>
+          <td>
+            {% if s["priority"] or s["confidence"] not in ("-", "Not recorded") %}
+            <div style="margin-bottom:8px">
+              {% if s["priority"] %}<span class="badge prio-{{ s['priority'] }}" title="{{ s['priority_reason'] }}">{{ s["priority_label"] }}</span>{% endif %}
+              {% if s["confidence"] not in ("-", "Not recorded") %}<span class="badge conf-{{ s['confidence'] }}">Confidence: {{ s["confidence"] }}</span>{% endif %}
+            </div>
+            {% endif %}
+
+            {% if s["review_reasons"] %}
+            <details>
+              <summary>Needs review ({{ s["review_reasons"]|length }})</summary>
+              <ul class="reco">
+                {% for x in s["review_reasons"] %}<li>{{ x }}</li>{% endfor %}
+              </ul>
+            </details>
+            {% endif %}
+
+            {% if s["verified"] %}
+            <details open>
+              <summary>Verified by Nuclei ({{ s["verified"]|length }})</summary>
+              {% for n in s["verified"] %}
+              <div class="cve">
+                <b>{{ n["name"] }}</b>
+                <span class="sev sev-{{ n['severity']|upper }}">{{ n["severity"] }}</span>
+                {% if n["cves"] %}<small>{{ n["cves"]|join(", ") }}</small>{% endif %}
+                <small>Evidence: Nuclei template {{ n["template_id"] }} at {{ n["matched_at"] }}</small>
+              </div>
+              {% endfor %}
+            </details>
+            {% endif %}
+
+            {% if s["recommendations"] %}
+            <details>
+              <summary>Recommendations ({{ s["recommendations"]|length }})</summary>
+              <ul class="reco">
+                {% for r in s["recommendations"] %}<li>{{ r }}</li>{% endfor %}
+              </ul>
+            </details>
+            {% endif %}
+
+            {% if s["cves"] %}
+            <details>
+              <summary>Candidate CVEs from the version ({{ s["cves"]|length }})</summary>
+              {% for f in s["cves"] %}
+              <div class="cve">
+                <b>{{ f["id"] }}</b>
+                <span class="sev sev-{{ f['severity'] }}">{{ f["score"] }} {{ f["severity"] }}</span>
+                {% if f["kev"] %}<span class="badge b-kev">KEV</span>{% endif %}
+                {% if f["confirmed"] %}<span class="badge b-confirmed">Verified by Nuclei</span>{% endif %}
+                <small>{{ f["description"][:160] }}</small>
+                <small class="action">Action: {{ f["action"] }}
+                  {% if f["vendor_url"] %}<a href="{{ f['vendor_url'] }}" target="_blank" rel="noopener">{{ s["distro"] }} advisory</a>{% endif %}
+                  {% if f["references"] %}<a href="{{ f['references'][0] }}" target="_blank" rel="noopener">Patch / advisory</a>{% endif %}
+                </small>
+              </div>
+              {% endfor %}
+            </details>
+            {% endif %}
+
+            {% if s["info"] %}
+            <details>
+              <summary>Informational ({{ s["info"]|length }})</summary>
+              {% for n in s["info"] %}<div class="cve"><b>{{ n["name"] }}</b></div>{% endfor %}
+            </details>
+            {% endif %}
+
+            {% if not s["verified"] and not s["cves"] and not s["info"] and not s["recommendations"] and not s["review_reasons"] %}-{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel legend" style="margin-top:24px">
+  <h2>{{ icon('info', 22) }} How to read the results</h2>
+  <ul class="reco">
+    {% for item in report.legend %}<li><b>{{ item.name }}:</b> {{ item.text }}</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

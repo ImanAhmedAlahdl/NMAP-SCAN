@@ -1,0 +1,28 @@
+# أسرار
+.env
+secret.key
+*.key
+
+# قواعد البيانات
+*.db
+*.sqlite3
+
+# السجلات
+*.log
+
+# نتائج الفحص
+scan*.xml
+test.xml
+ground_truth.json
+ground_truth_ubuntu.json
+
+# بايثون
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.venv/
+
+# أخرى
+.vscode/
+Thumbs.db

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}First setup{% endblock %}
+{% block bodyclass %}auth{% endblock %}
+{% block content %}
+<section class="hero">
+  <img src="{{ url_for('static', filename='logo.png') }}" alt="Nmap Scan logo">
+  <h1>Create the <em>admin</em> account</h1>
+  <p>This page appears only once, when there are no users yet.</p>
+  <div class="divider">{{ icon('shield-lock', 22) }}</div>
+</section>
+
+<form class="panel login-form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+
+  <label class="field" for="username">{{ icon('user', 20) }} Username</label>
+  <input id="username" type="text" name="username" autocomplete="username" required autofocus>
+
+  <label class="field" for="password">{{ icon('lock', 20) }} Password (8 characters or more)</label>
+  <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" required>
+
+  <label class="field" for="confirm">{{ icon('lock', 20) }} Confirm password</label>
+  <input id="confirm" type="password" name="confirm" autocomplete="new-password" minlength="8" required>
+
+  <button class="btn" type="submit">{{ icon('user-plus', 20) }} Create admin</button>
+</form>
+{% endblock %}

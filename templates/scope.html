@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Scope{% endblock %}
+{% block content %}
+<section class="hist-head">
+  <span class="hist-ico">{{ icon('target', 56) }}</span>
+  <h1 class="page">Allowed targets</h1>
+  <p class="meta">Private and lab addresses (127.x, 10.x, 172.16-31.x, 192.168.x) are always allowed. Any other target must be listed here.</p>
+  <div class="title-line"></div>
+</section>
+
+{% for cat, m in get_flashed_messages(with_categories=true) %}
+<div class="flash {{ 'ok' if cat == 'ok' }}">{{ m }}</div>
+{% endfor %}
+
+<div class="panel table-panel">
+  {% if entries %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Target</th><th>Authorization note</th><th>Added by</th><th>Date</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for e in entries %}
+        <tr>
+          <td>{{ e["id"] }}</td>
+          <td>{{ e["entry"] }}</td>
+          <td>{{ e["note"] or "-" }}</td>
+          <td>{{ e["created_by"] or "-" }}</td>
+          <td>{{ e["created_at"][:16].replace("T", " ") }}</td>
+          <td>
+            <form method="post" action="{{ url_for('scope_delete', entry_id=e['id']) }}"
+                  onsubmit="return confirm('Remove this target?');" style="margin:0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn-sm danger" type="submit">{{ icon('trash', 16) }} Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="margin:0">No extra targets yet. Only private and lab addresses can be scanned.</p>
+  {% endif %}
+</div>
+
+<form class="panel login-form" method="post" style="margin-top:24px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="field" for="entry">{{ icon('target', 20) }} IP, network (CIDR) or domain</label>
+  <input id="entry" type="text" name="entry" placeholder="scanme.nmap.org or 203.0.113.0/24" required>
+
+  <label class="field" for="note">{{ icon('info', 20) }} Authorization note (who allowed it)</label>
+  <input id="note" type="text" name="note" maxlength="200" placeholder="Public test host of the Nmap project">
+
+  <button class="btn" type="submit">{{ icon('user-plus', 20) }} Add target</button>
+  <p class="hint">A domain also allows its subdomains. Networks larger than /16 are refused.</p>
+</form>
+{% endblock %}

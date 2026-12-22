@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<section class="hist-head">
+  <span class="hist-ico">{{ icon('clock', 56) }}</span>
+  <h1 class="page">Scan history</h1>
+  <p class="meta">{% if current_user["is_admin"] %}Every scan is saved with its target, owner and time.{% else %}Your scans, saved with their target and time.{% endif %}</p>
+  <div class="title-line"></div>
+</section>
+
+<div class="panel table-panel">
+  {% if scans %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ icon('hash', 17) }}</th>
+          <th>{{ icon('target', 17) }}Target</th>
+          {% if current_user["is_admin"] %}<th>{{ icon('user', 17) }}User</th>{% endif %}
+          <th>{{ icon('calendar', 17) }}Time</th>
+          <th>{{ icon('server', 17) }}Open ports</th>
+          <th>{{ icon('alert', 17) }}Potential</th>
+          <th>{{ icon('sliders', 17) }}Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for s in scans %}
+        <tr>
+          <td>{{ s["id"] }}</td>
+          <td>{{ s["target"] }}</td>
+          {% if current_user["is_admin"] %}<td>{{ s["owner"] or "-" }}</td>{% endif %}
+          <td>{{ s["created_at"][:16].replace("T", " ") }}</td>
+          <td>{{ s["ports"] }}</td>
+          <td>{{ s["potential"] or 0 }}</td>
+          <td><a class="btn-sm" href="{{ url_for('result', scan_id=s['id']) }}">{{ icon('eye', 16) }} View</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="margin:0">No scans yet. <a href="{{ url_for('index') }}">Run your first scan.</a></p>
+  {% endif %}
+</div>
+{% endblock %}

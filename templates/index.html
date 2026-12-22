@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}NMAP SCAN{% endblock %}
+{% block content %}
+<section class="hero">
+  <img src="{{ url_for('static', filename='logo.png') }}" alt="Nmap Scan logo">
+  <h1>Know what is <em>exposed</em>.</h1>
+  <p>Scan a host, match each service against the NVD, and verify the findings with Nuclei.</p>
+  <div class="divider">{{ icon('shield', 26) }}</div>
+</section>
+
+<form id="scan-form" class="panel scan-form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+
+  <label class="field" for="target">{{ icon('target', 20) }} Target (IP address or domain name)</label>
+  <input id="target" type="text" name="target" placeholder="127.0.0.1" required>
+
+  <fieldset class="types">
+    <legend>{{ icon('sliders', 20) }} Scan type</legend>
+    <label class="type-card">
+      <input type="radio" name="profile" value="quick" checked>
+      <span class="type-ico">{{ icon('zap', 28) }}</span>
+      <span class="type-text"><b>Quick</b><span>Top 100 ports plus service versions for the NVD match.</span></span>
+    </label>
+    <label class="type-card">
+      <input type="radio" name="profile" value="full">
+      <span class="type-ico">{{ icon('shield', 28) }}</span>
+      <span class="type-text"><b>Comprehensive</b><span>All 65,535 TCP ports plus service versions. This can take an hour or more.</span></span>
+    </label>
+    <label class="type-card">
+      <input type="radio" name="profile" value="custom">
+      <span class="type-ico">{{ icon('sliders', 28) }}</span>
+      <span class="type-text"><b>Custom</b><span>Type the ports to scan and pick the speed.</span></span>
+    </label>
+  </fieldset>
+
+  <div id="custom-fields" class="custom-fields" hidden>
+    <div class="row">
+      <div>
+        <label class="field" for="ports">Ports</label>
+        <input id="ports" type="text" name="ports" placeholder="445 or 1-99 or 22,80,443">
+      </div>
+      <div>
+        <label class="field" for="timing">Speed</label>
+        <select id="timing" name="timing">
+          <option value="0">T0</option>
+          <option value="1">T1</option>
+          <option value="2">T2</option>
+          <option value="3" selected>T3</option>
+          <option value="4">T4</option>
+          <option value="5">T5</option>
+        </select>
+      </div>
+    </div>
+    <p class="hint">Ports: one port (445), a range (1-99), or a list (22,80,443). Speed: T0 is the slowest, T5 is the fastest.</p>
+  </div>
+
+  <label class="field" for="criticality" style="margin-top:22px">{{ icon('shield-check', 20) }} Asset importance (used to rank remediation priority)</label>
+  <select id="criticality" name="criticality">
+    <option value="low">Low (test or lab machine)</option>
+    <option value="medium" selected>Medium (normal)</option>
+    <option value="high">High (critical system or holds sensitive data)</option>
+  </select>
+
+  <label class="consent">
+    <input type="checkbox" name="nuclei" checked>
+    <span>Verify with Nuclei (adds several minutes, shows which findings are confirmed).</span>
+  </label>
+  <label class="consent">
+    <input type="checkbox" name="consent" required>
+    <span>I confirm that I own this system or have explicit permission to scan it.</span>
+  </label>
+  <button id="go" class="btn" type="submit">{{ icon('play', 20) }} Start scan</button>
+  <p class="hint">{{ icon('info', 17) }} TCP scans only. Targets outside private networks must be on the allowed list (Scope page).</p>
+</form>
+
+<div id="overlay" class="overlay" role="status" aria-live="polite">
+  <div>
+    <div class="spinner"></div>
+    <h2>Scanning...</h2>
+    <p>This can take several minutes. Keep this page open.</p>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('scan-form');
+  const custom = document.getElementById('custom-fields');
+  const ports = document.getElementById('ports');
+
+  function syncType() {
+    const isCustom = form.profile.value === 'custom';
+    custom.hidden = !isCustom;
+    ports.required = isCustom;
+  }
+  form.querySelectorAll('input[name=profile]').forEach(function (r) {
+    r.addEventListener('change', syncType);
+  });
+  syncType();
+
+  form.addEventListener('submit', function () {
+    if (this.checkValidity()) {
+      document.getElementById('overlay').classList.add('on');
+      document.getElementById('go').disabled = true;
+    }
+  });
+</script>
+{% endblock %}

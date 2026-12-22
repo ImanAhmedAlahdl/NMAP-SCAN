@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NMAP SCAN{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='theme-light.css') }}">
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+  <header class="topbar">
+    <a class="hud pill brand" href="{{ url_for('index') }}">
+      <span class="dot"></span><span>NMAP-SCAN</span>
+    </a>
+    {% if current_user %}
+    <nav class="hud pill topnav">
+      <a id="nav-current" class="nav-link current"
+         href="{% if current_scan %}{{ url_for('scan_page', scan_id=current_scan.id) }}{% else %}#{% endif %}"
+         {% if not current_scan %}hidden{% endif %}>
+        <span class="live-dot"></span>
+        <span>Current scan</span>
+        <span id="nav-current-tag" class="live-tag">Running{% if current_scan %} {{ current_scan.progress }}%{% endif %}</span>
+      </a>
+      <a class="nav-link" href="{{ url_for('index') }}">{{ icon('zap', 17) }}<span>New scan</span></a>
+      <a class="nav-link" href="{{ url_for('history') }}">{{ icon('clock', 17) }}<span>History</span></a>
+      {% if current_user["is_admin"] %}
+      <a class="nav-link" href="{{ url_for('users') }}">{{ icon('users', 17) }}<span>Users</span></a>
+      <a class="nav-link" href="{{ url_for('scope_page') }}">{{ icon('target', 17) }}<span>Scope</span></a>
+      <a class="nav-link" href="{{ url_for('audit_page') }}">{{ icon('file-text', 17) }}<span>Audit</span></a>
+      {% endif %}
+      <a class="nav-link" href="{{ url_for('logout') }}">{{ icon('log-out', 17) }}<span>Logout ({{ current_user["username"] }})</span></a>
+    </nav>
+    {% endif %}
+  </header>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="foot">
+    <div class="foot-line"><span></span>{{ icon('shield-lock', 36) }}<span></span></div>
+    <p>Only scan systems you own or have permission to test.</p>
+  </footer>
+
+  <script>
+    (function () {
+      var link = document.getElementById("nav-current");
+      var tag = document.getElementById("nav-current-tag");
+      if (!link) return;
+      var scanBase = "{{ url_for('index') }}scan/";
+      function check() {
+        fetch("{{ url_for('api_current_scan') }}", { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.id) {
+              link.hidden = false;
+              link.href = scanBase + d.id;
+              tag.textContent = "Running " + d.progress + "%";
+            } else {
+              link.hidden = true;
+            }
+          })
+          .catch(function () { /* try again at the next tick */ });
+      }
+      setInterval(check, 5000);
+    })();
+  </script>
+</body>
+</html>
